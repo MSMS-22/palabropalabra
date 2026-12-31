@@ -80,7 +80,8 @@ Los diccionarios conservan sus licencias originales (LibreOffice/dictionaries, F
 
 ## Maratón Telenovelero
 - **Concurso por turnos** con un solo móvil: 2 a 8 jugadores, 4 temas (Rebelde y RBD, telenovelas de los 2000, de los 2010, televisión y espectáculo) y 3 duraciones (corto, normal o todas las preguntas). Cada jugador responde el mismo número de preguntas.
-- **Puntos:** +10 por acierto, más +2 por cada acierto seguido (máx. +10). Reloj opcional de 20 s por pregunta y un comodín 50/50 por jugador. Gana quien más puntos tenga al final.
+- **Dificultad:** dos niveles (fácil y difícil) o mezcla; los aciertos difíciles valen más.
+- **Puntos:** +10 por acierto fácil y +15 por acierto difícil, más +2 por cada acierto seguido (máx. +10). Reloj opcional de 20 s por pregunta y un comodín 50/50 por jugador. Gana quien más puntos tenga al final.
 - **Sin repetir:** las preguntas ya vistas no vuelven a salir hasta agotar el banco (se guarda en el navegador); opciones y orden se barajan con `crypto.getRandomValues`.
-- **Contenido:** `maraton/questions.js` (la respuesta correcta va siempre primera en los datos; el juego baraja las opciones). Para añadir preguntas basta con añadir una línea y ejecutar `node tools/maraton/validate.cjs`.
+- **Contenido:** `maraton/questions.js` (la respuesta correcta va siempre primera en los datos; el juego baraja las opciones). Cada pregunta lleva `d: 1` (fácil) o `d: 2` (difícil). Para añadir preguntas basta con añadir una línea y ejecutar `node tools/maraton/validate.cjs`.
 - **Pruebas:** `node tools/maraton/validate.cjs` (estructura del banco) y `node tools/maraton/e2e.cjs <url>` (partida completa en el navegador).

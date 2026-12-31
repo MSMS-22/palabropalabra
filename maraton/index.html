@@ -22,6 +22,7 @@ main{flex:1;padding:14px 0 24px;display:flex;flex-direction:column;gap:12px}
 h2{margin:0;font-size:20px}
 p.lead{margin:0;color:var(--muted);font-size:15px}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.chips3 .chip{text-align:center;padding:10px 6px}
 .chip{padding:12px;border:2px solid var(--line);border-radius:12px;font-weight:700;text-align:left;font-size:15px}
 .chip small{display:block;color:var(--muted);font-weight:500;font-size:12px}
 .chip[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,transparent)}
@@ -78,14 +79,15 @@ input.nm:focus{outline:0;border-color:var(--acc)}
 const $ = (id) => document.getElementById(id);
 const { CATS, Q } = window.MARATON;
 const CAT_IDS = Object.keys(CATS);
-const POINTS = 10, TIME = 20;     // puntos por acierto y segundos por pregunta
+const POINTS = { 1: 10, 2: 15 }, TIME = 20;     // puntos por acierto (fácil / difícil) y segundos por pregunta
+const LEVELS = { 1: "Fácil", 2: "Difícil" };
 
 /* aleatoriedad criptográfica sin sesgo */
 function rnd(n) { if (n <= 1) return 0; const lim = Math.floor(0x100000000 / n) * n, b = new Uint32Array(1); do crypto.getRandomValues(b); while (b[0] >= lim); return b[0] % n; }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 const KEY = "mar.state", USED = "mar.used";
-const fresh = () => ({ screen: "setup", cats: CAT_IDS.slice(), len: 20, timer: true, names: ["", ""], game: null });
+const fresh = () => ({ screen: "setup", cats: CAT_IDS.slice(), len: 20, timer: true, diff: 0, names: ["", ""], game: null });
 let S = Object.assign(fresh(), PAS.get(KEY, {}));
 if (!Array.isArray(S.cats) || !Array.isArray(S.names)) S = fresh();
 const save = () => PAS.set(KEY, S);
@@ -94,7 +96,8 @@ let tick = null;
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 function btn(txt, cls, fn) { const b = el("button", cls, txt); b.type = "button"; b.onclick = fn; return b; }
 const go = (s) => { S.screen = s; save(); render(); scrollTo(0, 0); };
-const pool = () => Q.map((_, i) => i).filter((i) => S.cats.includes(Q[i].c));
+const inDiff = (x) => !S.diff || x.d === S.diff;
+const pool = () => Q.map((_, i) => i).filter((i) => S.cats.includes(Q[i].c) && inDiff(Q[i]));
 
 /* ── preparación de la partida ── */
 function startGame() {
@@ -121,11 +124,14 @@ function vSetup(a) {
   const g = el("div", "chips");
   for (const c of CAT_IDS) {
     const b = el("button", "chip"); b.type = "button"; b.setAttribute("aria-pressed", S.cats.includes(c));
-    b.innerHTML = `${CATS[c]}<small>${Q.filter((x) => x.c === c).length} preguntas</small>`;
+    b.innerHTML = `${CATS[c]}<small>${Q.filter((x) => x.c === c && inDiff(x)).length} preguntas</small>`;
     b.onclick = () => { S.cats = S.cats.includes(c) ? S.cats.filter((x) => x !== c) : CAT_IDS.filter((x) => x === c || S.cats.includes(x)); save(); render(); };
     g.append(b);
   }
-  a.append(g, el("div", "hd", "Duración"));
+  a.append(g, el("div", "hd", "Dificultad"));
+  const df = el("div", "chips3");
+  [[0, "Mezcla", "fáciles y difíciles"], [1, "Fácil", "10 puntos"], [2, "Difícil", "15 puntos"]].forEach(([v, t, sub]) => { const b = el("button", "chip"); b.type = "button"; b.setAttribute("aria-pressed", S.diff === v); b.innerHTML = `${t}<small>${sub}</small>`; b.onclick = () => { S.diff = v; save(); render(); }; df.append(b); });
+  a.append(df, el("div", "hd", "Duración"));
   const l = el("div", "chips"), n = pool().length;
   [[10, "Corto"], [20, "Normal"], [0, "Maratón"]].forEach(([v, t]) => { const b = el("button", "chip"); b.type = "button"; b.setAttribute("aria-pressed", S.len === v); b.innerHTML = `${t}<small>${v ? v + " preguntas" : "todas (" + n + ")"}</small>`; b.onclick = () => { S.len = v; save(); render(); }; l.append(b); });
   const tm = el("button", "chip"); tm.type = "button"; tm.setAttribute("aria-pressed", S.timer); tm.innerHTML = `Reloj<small>${S.timer ? TIME + " s por pregunta" : "sin límite de tiempo"}</small>`; tm.onclick = () => { S.timer = !S.timer; save(); render(); };
@@ -145,13 +151,13 @@ function vSetup(a) {
     if (ns.some((x) => !x)) { err.textContent = "Escribe un nombre para cada jugador."; return; }
     if (new Set(ns.map((x) => x.toLowerCase())).size !== ns.length) { err.textContent = "Hay nombres repetidos."; return; }
     startGame();
-  }); st.disabled = !S.cats.length; r.append(st); a.append(r);
+  }); st.disabled = pool().length < S.names.length; r.append(st); a.append(r);
 }
 
 function vPlay(a) {
   const g = S.game, n = g.names.length, p = g.i % n, q = Q[g.picks[g.i]], c = g.cur, answered = c.picked !== null;
   a.append(Object.assign(el("div", "hd"), { innerHTML: `<span class="pill">Pregunta ${g.i + 1} de ${g.picks.length}</span><span class="pill">🔥 ${g.streak[p]} seguidas</span>` }));
-  const t = el("div", "turn", "Turno de"); t.append(el("b", 0, g.names[p])); a.append(t, el("span", "tag", CATS[q.c]));
+  const t = el("div", "turn", "Turno de"); t.append(el("b", 0, g.names[p])); a.append(t, el("span", "tag", CATS[q.c] + " · " + LEVELS[q.d || 1]));
   if (S.timer) { const tm = el("div", "tm" + (c.left <= 5 && !answered ? " low" : "")), i = el("i"); i.style.transform = `scaleX(${c.left / TIME})`; tm.append(i); a.append(tm); }
   a.append(el("div", "q", q.q));
   const box = el("div", "opts"); a.append(box);
@@ -165,7 +171,7 @@ function vPlay(a) {
     const j = el("div", "joker"), jb = btn("Comodín 50/50", 0, fifty); jb.disabled = !g.joker[p] || c.gone.length > 0; j.append(jb); a.append(j);
   } else {
     const ok = c.opts[c.picked] && c.opts[c.picked].ok;
-    a.append(el("div", "fb " + (ok ? "ok" : "no"), ok ? `¡Correcto! +${POINTS + c.bonus}` : (c.picked === -1 ? "¡Se acabó el tiempo!" : "Casi…")));
+    a.append(el("div", "fb " + (ok ? "ok" : "no"), ok ? `¡Correcto! +${c.base + c.bonus}` : (c.picked === -1 ? "¡Se acabó el tiempo!" : "Casi…")));
     if (q.n) a.append(el("p", "note", q.n));
     const last = g.i + 1 >= g.picks.length, r = el("div", "btns"); r.append(btn(last ? "Ver resultados" : "Siguiente pregunta", "big", next)); a.append(r);
   }
@@ -178,7 +184,7 @@ function fifty() {
 function answer(k) {
   const g = S.game, p = g.i % g.names.length, c = g.cur; if (c.picked !== null) return;
   clearInterval(tick); c.picked = k; const ok = k >= 0 && c.opts[k].ok;
-  if (ok) { g.streak[p]++; g.right[p]++; c.bonus = Math.min(g.streak[p] - 1, 5) * 2; g.scores[p] += POINTS + c.bonus; } else g.streak[p] = 0;   // racha: +2 por cada acierto seguido (máx. +10)
+  if (ok) { g.streak[p]++; g.right[p]++; c.bonus = Math.min(g.streak[p] - 1, 5) * 2; c.base = POINTS[Q[g.picks[g.i]].d || 1]; g.scores[p] += c.base + c.bonus; } else g.streak[p] = 0;   // racha: +2 por cada acierto seguido (máx. +10)
   save(); render();
 }
 function next() {
