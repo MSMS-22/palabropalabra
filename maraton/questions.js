@@ -1,0 +1,102 @@
+/* Preguntas del Maratón Telenovelero (Televisa, 2000-2019).
+ * Cada pregunta: { c: categoría, q: enunciado, a: [correcta, falsa, falsa, falsa], n: dato curioso opcional }.
+ * La respuesta correcta va siempre primera: el juego baraja las opciones al preguntar. */
+(function (root) {
+  const CATS = {
+    rbd: "Rebelde y RBD",
+    n00: "Telenovelas de los 2000",
+    n10: "Telenovelas de los 2010",
+    tv: "Televisión y espectáculo",
+  };
+  const Q = [
+    // ── Rebelde y RBD ──
+    { c: "rbd", q: "¿Cómo se llama el colegio en el que transcurre Rebelde?", a: ["Elite Way School", "Colegio Colucci", "Instituto Rebelde", "Academia Elite Prep"] },
+    { c: "rbd", q: "¿Qué actriz interpretó a Mía Colucci en Rebelde?", a: ["Anahí", "Dulce María", "Maite Perroni", "Belinda"], n: "Mía era la hija única del magnate de la moda Franco Colucci." },
+    { c: "rbd", q: "¿Quién dio vida a Roberta Pardo?", a: ["Dulce María", "Anahí", "Maite Perroni", "Belinda"] },
+    { c: "rbd", q: "¿Quién interpretó a Lupita Fernández, la becada del colegio?", a: ["Maite Perroni", "Anahí", "Dulce María", "Eiza González"] },
+    { c: "rbd", q: "¿Qué actor interpretó a Miguel Arango?", a: ["Alfonso Herrera", "Christopher Uckermann", "Christian Chávez", "Sebastián Rulli"] },
+    { c: "rbd", q: "¿Quién interpretó a Diego Bustamante?", a: ["Christopher Uckermann", "Alfonso Herrera", "William Levy", "Eugenio Siller"] },
+    { c: "rbd", q: "¿Quién interpretó a Giovanni Méndez?", a: ["Christian Chávez", "Alfonso Herrera", "Christopher Uckermann", "Aarón Díaz"] },
+    { c: "rbd", q: "¿Cómo se llamó el grupo musical que nació de la telenovela Rebelde?", a: ["RBD", "Timbiriche", "Eme 15", "Kabah"] },
+    { c: "rbd", q: "¿De qué telenovela argentina es adaptación Rebelde?", a: ["Rebelde Way", "Floricienta", "Patito feo", "Chiquititas"] },
+    { c: "rbd", q: "¿En qué año se estrenó Rebelde en México?", a: ["2004", "2002", "2003", "2006"] },
+    { c: "rbd", q: "¿Cómo se llamó el primer álbum de RBD?", a: ["Rebelde", "Nuestro Amor", "Celestial", "Empezar desde cero"] },
+    { c: "rbd", q: "¿Cómo se llamó el álbum de RBD grabado en inglés?", a: ["Rebels", "Rebel Way", "Forever Rebel", "Elite Hearts"] },
+    { c: "rbd", q: "¿En qué año fue la gira de reunión «Soy Rebelde Tour»?", a: ["2023", "2020", "2021", "2022"] },
+    { c: "rbd", q: "¿En qué serie internacional de Netflix participó Alfonso Herrera, el Miguel de Rebelde?", a: ["Sense8", "Narcos", "Élite", "Dark"] },
+    { c: "rbd", q: "¿Qué actriz de Rebelde protagonizó también «Cuidado con el ángel», «Mi pecado» y «Triunfo del amor»?", a: ["Maite Perroni", "Anahí", "Dulce María", "Angelique Boyer"] },
+
+    // ── Telenovelas de los 2000 ──
+    { c: "n00", q: "¿Qué actriz protagonizó «Rubí» (2004)?", a: ["Bárbara Mori", "Angélica Rivera", "Silvia Navarro", "Aracely Arámbula"] },
+    { c: "n00", q: "«Rubí» se basó en una historieta de la autora…", a: ["Yolanda Vargas Dulché", "Caridad Bravo Adams", "Inés Rodena", "Fernanda Villeli"] },
+    { c: "n00", q: "¿Qué actriz interpretó a Maribel de la Fuente en «Rubí»?", a: ["Jacqueline Bracamontes", "Bárbara Mori", "Maite Perroni", "Angelique Boyer"] },
+    { c: "n00", q: "¿Qué actor interpretó a Héctor Ferrer en «Rubí»?", a: ["Eduardo Santamarina", "Fernando Colunga", "William Levy", "Jaime Camil"] },
+    { c: "n00", q: "¿Quién protagonizó «La fea más bella» (2006)?", a: ["Angélica Vale", "Angélica Rivera", "Lucero", "Silvia Navarro"] },
+    { c: "n00", q: "«La fea más bella» es la versión mexicana de la telenovela colombiana…", a: ["Yo soy Betty, la fea", "Café con aroma de mujer", "Pura sangre", "Pasión de gavilanes"] },
+    { c: "n00", q: "¿Qué actor ganó un premio TVyNovelas por su papel en «La fea más bella»?", a: ["Jaime Camil", "Eduardo Yáñez", "Fernando Colunga", "Eugenio Siller"], n: "Jaime Camil se hizo famoso en Estados Unidos con «Jane the Virgin»." },
+    { c: "n00", q: "Angélica Vale, la Lety de «La fea más bella», es hija de la actriz…", a: ["Angélica María", "Victoria Ruffo", "Daniela Romo", "Ana Martín"] },
+    { c: "n00", q: "¿Quién produjo «La fea más bella»?", a: ["Rosy Ocampo", "Carla Estrada", "Salvador Mejía", "Nicandro Díaz"] },
+    { c: "n00", q: "¿Qué actriz protagonizó «Destilando amor» (2007)?", a: ["Angélica Rivera", "Bárbara Mori", "Lucero", "Thalía"] },
+    { c: "n00", q: "¿Qué protagonista de «Destilando amor» fue después primera dama de México?", a: ["Angélica Rivera", "Victoria Ruffo", "Lucero", "Adela Noriega"] },
+    { c: "n00", q: "«Destilando amor» es la versión mexicana de la telenovela colombiana…", a: ["Café con aroma de mujer", "Yo soy Betty, la fea", "Pura sangre", "Cristal"] },
+    { c: "n00", q: "¿Qué actor protagonizó «Destilando amor» junto a Angélica Rivera?", a: ["Eduardo Yáñez", "Fernando Colunga", "William Levy", "Jaime Camil"] },
+    { c: "n00", q: "¿Qué actriz protagonizó «La madrastra» (2005)?", a: ["Victoria Ruffo", "Angélica Rivera", "Silvia Navarro", "Daniela Romo"] },
+    { c: "n00", q: "¿Qué actor protagonizó «La madrastra» junto a Victoria Ruffo?", a: ["César Évora", "Eduardo Yáñez", "Jorge Salinas", "Fernando Colunga"] },
+    { c: "n00", q: "¿Qué actor protagonizó «Amor real» (2003) con Adela Noriega?", a: ["Fernando Colunga", "Eduardo Yáñez", "William Levy", "Eduardo Santamarina"] },
+    { c: "n00", q: "¿Qué actriz protagonizó «Amor real» (2003)?", a: ["Adela Noriega", "Silvia Navarro", "Lucero", "Bárbara Mori"] },
+    { c: "n00", q: "¿Qué pareja protagonizó «Mañana es para siempre» (2008)?", a: ["Silvia Navarro y Fernando Colunga", "Lucero y Jaime Camil", "Angélica Rivera y Eduardo Yáñez", "Maite Perroni y William Levy"] },
+    { c: "n00", q: "«Mañana es para siempre» es la versión mexicana de la telenovela colombiana…", a: ["Pura sangre", "Café con aroma de mujer", "Yo soy Betty, la fea", "Pasión de gavilanes"] },
+    { c: "n00", q: "¿Qué actriz protagonizó «Corazón salvaje» (2009)?", a: ["Aracely Arámbula", "Angélica Rivera", "Lucero", "Bárbara Mori"] },
+    { c: "n00", q: "¿Qué actor protagonizó «Corazón salvaje» (2009)?", a: ["Eduardo Yáñez", "Fernando Colunga", "William Levy", "Eduardo Santamarina"] },
+    { c: "n00", q: "¿Qué cantante interpretó el tema «Me enamoré de ti» de «Corazón salvaje»?", a: ["Chayanne", "Luis Miguel", "Marc Anthony", "Alejandro Fernández"] },
+    { c: "n00", q: "¿Quién creó la historia original de «Corazón salvaje»?", a: ["Caridad Bravo Adams", "Yolanda Vargas Dulché", "Inés Rodena", "Delia Fiallo"] },
+    { c: "n00", q: "¿En qué estado de México se ambienta y se grabó en buena parte «Corazón salvaje» (2009)?", a: ["Veracruz", "Jalisco", "Yucatán", "Oaxaca"] },
+    { c: "n00", q: "¿Qué cantante protagonizó la telenovela infantil «Cómplices al rescate» (2002)?", a: ["Belinda", "Anahí", "Danna Paola", "Dulce María"], n: "Belinda tuvo que dejarla por una gira y la sustituyó Daniela Luján." },
+    { c: "n00", q: "¿Qué actriz sustituyó a Belinda en «Cómplices al rescate»?", a: ["Daniela Luján", "Danna Paola", "Eiza González", "Daniela Aedo"] },
+    { c: "n00", q: "¿Quién protagonizó «Lola, érase una vez» (2007)?", a: ["Eiza González", "Danna Paola", "Belinda", "Maite Perroni"] },
+    { c: "n00", q: "«Lola, érase una vez» es la versión mexicana de la serie argentina…", a: ["Floricienta", "Patito feo", "Rebelde Way", "Chiquititas"] },
+    { c: "n00", q: "Eiza González, la Lola de Televisa, actuó después en Hollywood en…", a: ["Baby Driver", "Avatar", "Gladiator", "Spider-Man: No Way Home"] },
+    { c: "n00", q: "¿Quién protagonizó «Atrévete a soñar» (2009)?", a: ["Danna Paola", "Eiza González", "Belinda", "Dulce María"] },
+    { c: "n00", q: "«Atrévete a soñar» es la versión mexicana de la telenovela argentina…", a: ["Patito feo", "Floricienta", "Rebelde Way", "Chiquititas"] },
+    { c: "n00", q: "Danna Paola, la «Patito» de Televisa, actuó años después en la serie de Netflix…", a: ["Élite", "Narcos", "Sense8", "La Casa de Papel"] },
+    { c: "n00", q: "¿Qué actriz protagonizó «Cuidado con el ángel» (2008)?", a: ["Maite Perroni", "Anahí", "Angelique Boyer", "Dulce María"] },
+    { c: "n00", q: "¿Quién protagonizó «Mi pecado» (2009) junto a Eugenio Siller?", a: ["Maite Perroni", "Angelique Boyer", "Silvia Navarro", "Lucero"] },
+    { c: "n00", q: "¿Qué serie antológica de Televisa, estrenada en 2008, incluye una rosa en cada episodio?", a: ["La rosa de Guadalupe", "Como dice el dicho", "Mujeres asesinas", "Una familia con suerte"] },
+
+    // ── Telenovelas de los 2010 ──
+    { c: "n10", q: "¿Qué pareja protagonizó «Triunfo del amor» (2010)?", a: ["Maite Perroni y William Levy", "Angelique Boyer y Sebastián Rulli", "Lucero y Fernando Colunga", "Silvia Navarro y Juan Soler"] },
+    { c: "n10", q: "«Triunfo del amor» es una versión de la telenovela venezolana…", a: ["Cristal", "La doña", "Café con aroma de mujer", "Juana la virgen"] },
+    { c: "n10", q: "¿Qué productor está detrás de «Triunfo del amor» y «Corazón salvaje»?", a: ["Salvador Mejía", "Rosy Ocampo", "Carla Estrada", "José Alberto Castro"] },
+    { c: "n10", q: "¿Qué actriz protagonizó «Teresa» (2010)?", a: ["Angelique Boyer", "Maite Perroni", "Danna Paola", "Lucero"] },
+    { c: "n10", q: "¿Qué actriz fue protagonista de la versión de «Teresa» de 1989, antes de triunfar en Hollywood?", a: ["Salma Hayek", "Eiza González", "Bárbara Mori", "Kate del Castillo"] },
+    { c: "n10", q: "¿Qué actriz protagonizó «Soy tu dueña» (2010)?", a: ["Lucero", "Angélica Rivera", "Adela Noriega", "Maite Perroni"] },
+    { c: "n10", q: "¿Qué actor protagonizó «Soy tu dueña» junto a Lucero?", a: ["Fernando Colunga", "Eduardo Yáñez", "Jaime Camil", "William Levy"] },
+    { c: "n10", q: "«Soy tu dueña» es la versión de la telenovela venezolana…", a: ["La doña", "Cristal", "Por estas calles", "Kassandra"] },
+    { c: "n10", q: "¿Qué pareja protagonizó «Por ella soy Eva» (2012)?", a: ["Lucero y Jaime Camil", "Silvia Navarro y Fernando Colunga", "Angélica Rivera y Eduardo Yáñez", "Bárbara Mori y Eduardo Santamarina"] },
+    { c: "n10", q: "¿Qué pareja protagonizó «Lo que la vida me robó» (2013)?", a: ["Angelique Boyer y Sebastián Rulli", "Maite Perroni y William Levy", "Lucero y Jaime Camil", "Silvia Navarro y Fernando Colunga"] },
+    { c: "n10", q: "«Lo que la vida me robó» fue una nueva versión de la telenovela de 2003…", a: ["Amor real", "Rubí", "La madrastra", "Rebelde"] },
+    { c: "n10", q: "¿Qué serie de Televisa, estrenada en 2011, basa cada episodio en un refrán?", a: ["Como dice el dicho", "La rosa de Guadalupe", "Mujeres asesinas", "Una familia con suerte"] },
+
+    { c: "n00", q: "¿Cómo se llama el personaje de Angélica Vale en «La fea más bella»?", a: ["Lety Padilla", "Betty Pinzón", "Rubí Pérez", "Marimar"] },
+    { c: "n00", q: "¿Qué actor interpretó a Fernando Mendiola en «La fea más bella»?", a: ["Jaime Camil", "Eduardo Yáñez", "Eugenio Siller", "Fernando Colunga"] },
+    { c: "n10", q: "¿Qué actor cubano protagonizó «Triunfo del amor»?", a: ["William Levy", "Eduardo Yáñez", "Fernando Colunga", "Sebastián Rulli"] },
+    { c: "n10", q: "¿Qué actriz protagonizó «Teresa» (2010) y «Lo que la vida me robó» (2013)?", a: ["Angelique Boyer", "Maite Perroni", "Lucero", "Silvia Navarro"] },
+    { c: "n10", q: "¿Qué actriz protagonizó «Soy tu dueña» (2010) y «Por ella soy Eva» (2012)?", a: ["Lucero", "Angélica Rivera", "Silvia Navarro", "Angelique Boyer"] },
+    { c: "n10", q: "¿Qué actor protagonizó «Por ella soy Eva» junto a Lucero?", a: ["Jaime Camil", "Fernando Colunga", "William Levy", "Eduardo Yáñez"] },
+
+    // ── Televisión y espectáculo ──
+    { c: "tv", q: "¿Quién conducía el programa nocturno «Otro Rollo» de Televisa?", a: ["Adal Ramones", "Eugenio Derbez", "Omar Chaparro", "Facundo"] },
+    { c: "tv", q: "«El Gran Carnal», sección de «Otro Rollo», era una parodia de qué reality?", a: ["Big Brother", "Survivor", "Fear Factor", "Factor X"] },
+    { c: "tv", q: "¿Qué comediante protagonizó «La familia P. Luche»?", a: ["Eugenio Derbez", "Adal Ramones", "Omar Chaparro", "Alfonso Herrera"] },
+    { c: "tv", q: "En 2014 falleció Roberto Gómez Bolaños, creador de «El Chavo del 8». ¿Con qué apodo era conocido?", a: ["Chespirito", "Cantinflas", "Tin Tan", "Resortes"] },
+    { c: "tv", q: "¿En qué año se estrenó «La familia P. Luche»?", a: ["2002", "2000", "2004", "2006"] },
+    { c: "tv", q: "¿Qué evento anual de Televisa recauda fondos para rehabilitar a niños con discapacidad?", a: ["Teletón", "Juguetón", "Gran Colecta", "Corazón de México"] },
+    { c: "tv", q: "¿Qué mexicana, Nuestra Belleza México 2009, ganó Miss Universo en 2010?", a: ["Ximena Navarrete", "Lupita Jones", "Karla Carrillo", "Alicia Machado"] },
+    { c: "tv", q: "¿Qué mexicana ganó Miss Universo en 1991?", a: ["Lupita Jones", "Jimena Navarrete", "Ana Bárbara", "Daniela Romo"] },
+    { c: "tv", q: "¿Cuál es el canal principal de Televisa?", a: ["Canal de las Estrellas", "Canal 11", "Azteca 7", "Canal 22"] },
+    { c: "tv", q: "¿Qué premios entrega cada año la revista de telenovelas de Televisa?", a: ["Premios TVyNovelas", "Premios Ariel", "Premios Oscar", "Premios Lunas"] },
+    { c: "tv", q: "¿Qué serie animada de Televisa, estrenada en 2006, llevó a «El Chavo» al dibujo animado?", a: ["El Chavo animado", "Los Pitufos", "Doraemon", "Dragon Ball"] },
+  ];
+  const api = { CATS, Q };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.MARATON = api;
+})(typeof self !== "undefined" ? self : globalThis);
