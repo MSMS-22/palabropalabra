@@ -30,8 +30,14 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FALLO:", m
   // reinicio con los mismos jugadores, sin repetir preguntas de la partida anterior
   const prev = [...seen]; await p.click("text=Otra partida con los mismos jugadores"); await p.waitForSelector(".opt2");
   const n2 = await p.evaluate(() => S.game.picks.map((i) => Q[i].q)); ok(n2.every((q) => !prev.includes(q)), "partida nueva sin repetir preguntas");
+  // dificultad: solo difíciles, +15 por acierto
+  await p.evaluate(() => { S.game = null; go("setup"); }); await p.click(".chips3 .chip:nth-child(3)"); await p.click("text=¡Empezar el maratón!"); await p.waitForSelector(".opt2");
+  ok(await p.evaluate(() => S.game.picks.every((i) => Q[i].d === 2)), "solo preguntas difíciles");
+  ok(/Difícil/.test(await p.textContent(".tag")), "etiqueta de nivel visible");
+  const k2 = await p.evaluate(() => S.game.cur.opts.findIndex((o) => o.ok)); await (await p.$$(".opt2"))[k2].click(); await p.waitForSelector(".fb.ok");
+  ok(/\+15/.test(await p.textContent(".fb")), "acierto difícil vale 15: " + await p.textContent(".fb"));
   // reloj: se acaba el tiempo
-  await p.evaluate(() => { S.game.cur.left = 1; save(); }); await p.reload(); await p.waitForSelector(".fb", { timeout: 4000 }); ok(/tiempo/i.test(await p.textContent(".fb")), "tiempo agotado cuenta como fallo");
+  await p.click("text=Siguiente pregunta"); await p.evaluate(() => { S.game.cur.left = 1; save(); }); await p.reload(); await p.waitForSelector(".fb", { timeout: 4000 }); ok(/tiempo/i.test(await p.textContent(".fb")), "tiempo agotado cuenta como fallo");
   ok(!errs.length, "errores JS: " + errs.join("; "));
   await b.close(); console.log(fails ? fails + " fallos" : "e2e OK"); process.exit(fails ? 1 : 0);
 })();
