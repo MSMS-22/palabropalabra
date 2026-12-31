@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121213">
+<meta name="description" content="Maratón Telenovelero: concurso de preguntas para jugar por turnos con amigos sobre telenovelas y televisión de los 2000 y 2010.">
+<title>Maratón Telenovelero · Pasatiempos</title>
+<script src="../shared.js"></script>
+<link rel="stylesheet" href="../shared.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%238e24aa'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='white'%3E%E2%99%A5%3C/text%3E%3C/svg%3E">
+<style>
+:root{--acc:#8e24aa;--accfg:#fff;--good:#2e7d32;--goodbg:#c8e6c9;--bad:#c62828;--badbg:#ffcdd2}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--acc:#ce93d8;--accfg:#121213;--good:#81c784;--goodbg:#1f3d22;--bad:#ef9a9a;--badbg:#4a2024}}
+:root[data-theme="dark"]{--acc:#ce93d8;--accfg:#121213;--good:#81c784;--goodbg:#1f3d22;--bad:#ef9a9a;--badbg:#4a2024}
+body{background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);display:flex;flex-direction:column;height:auto;min-height:100%;touch-action:manipulation}
+header{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:clamp(17px,5vw,23px);font-weight:800;text-align:center}
+header .ib{width:36px;height:36px;font-size:18px}
+.hb{display:flex;gap:2px;min-width:76px}.hb:last-child{justify-content:flex-end}
+main{flex:1;padding:14px 0 24px;display:flex;flex-direction:column;gap:12px}
+h2{margin:0;font-size:20px}
+p.lead{margin:0;color:var(--muted);font-size:15px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{padding:12px;border:2px solid var(--line);border-radius:12px;font-weight:700;text-align:left;font-size:15px}
+.chip small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.chip[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,transparent)}
+.big{width:100%;padding:14px;border-radius:12px;font-size:17px;font-weight:800;border:0;background:var(--acc);color:var(--accfg)}
+.big:disabled{opacity:.4}.big.alt{background:var(--peer);color:var(--fg);border:1px solid var(--line)}
+.btns{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.names{display:flex;flex-direction:column;gap:8px}
+.nrow{display:flex;gap:8px}
+input.nm{flex:1;min-width:0;padding:12px;font:inherit;font-size:17px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+input.nm:focus{outline:0;border-color:var(--acc)}
+.rm{width:44px;border-radius:10px;border:2px solid var(--line);font-size:20px}
+.err{color:var(--bad);font-size:14px;min-height:1.2em;margin:0}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--muted);font-weight:600}
+.pill{background:var(--peer);border-radius:999px;padding:4px 10px}
+.turn{text-align:center;font-size:15px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.turn b{display:block;color:var(--acc);font-size:30px;text-transform:none;letter-spacing:0;line-height:1.15;word-break:break-word}
+.tag{align-self:center;font-size:12px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:2px 10px}
+.q{font-size:clamp(19px,5.4vw,24px);font-weight:800;line-height:1.25;text-align:center;margin:4px 0}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt2{padding:14px;border:2px solid var(--line);border-radius:12px;font-size:17px;font-weight:700;text-align:left;background:var(--card)}
+.opt2:disabled{cursor:default}
+.opt2.ok{border-color:var(--good);background:var(--goodbg)}
+.opt2.no{border-color:var(--bad);background:var(--badbg)}
+.opt2.gone{opacity:.25;text-decoration:line-through}
+.tm{height:8px;border-radius:99px;background:var(--peer);overflow:hidden}
+.tm i{display:block;height:100%;width:100%;background:var(--acc);transform-origin:left;transition:transform 1s linear}
+.tm.low i{background:var(--bad)}
+.fb{text-align:center;font-weight:800;font-size:19px}.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.note{text-align:center;color:var(--muted);font-size:14px;margin:0}
+.score{display:flex;flex-direction:column;gap:6px}
+.sr{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.sr .pos{width:28px;font-size:20px;text-align:center}
+.sr .n{flex:1;font-size:18px;font-weight:700;word-break:break-word}
+.sr .p{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.sr.w{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.sr small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.joker{align-self:center}
+.joker button{padding:8px 14px;border-radius:999px;border:2px solid var(--acc);color:var(--acc);font-weight:800;font-size:14px}
+.joker button:disabled{opacity:.35}
+.trophy{text-align:center;font-size:56px;line-height:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="hb"><a class="ib" href="../" aria-label="Inicio">🏠</a></div>
+  <h1>Maratón Telenovelero</h1>
+  <div class="hb"><button class="ib" id="bTheme" aria-label="Tema">🌓</button></div>
+</header>
+<main id="app"></main>
+<noscript><p>Este juego necesita JavaScript.</p></noscript>
+<script src="questions.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const { CATS, Q } = window.MARATON;
+const CAT_IDS = Object.keys(CATS);
+const POINTS = 10, TIME = 20;     // puntos por acierto y segundos por pregunta
+
+/* aleatoriedad criptográfica sin sesgo */
+function rnd(n) { if (n <= 1) return 0; const lim = Math.floor(0x100000000 / n) * n, b = new Uint32Array(1); do crypto.getRandomValues(b); while (b[0] >= lim); return b[0] % n; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+const KEY = "mar.state", USED = "mar.used";
+const fresh = () => ({ screen: "setup", cats: CAT_IDS.slice(), len: 20, timer: true, names: ["", ""], game: null });
+let S = Object.assign(fresh(), PAS.get(KEY, {}));
+if (!Array.isArray(S.cats) || !Array.isArray(S.names)) S = fresh();
+const save = () => PAS.set(KEY, S);
+let tick = null;
+
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function btn(txt, cls, fn) { const b = el("button", cls, txt); b.type = "button"; b.onclick = fn; return b; }
+const go = (s) => { S.screen = s; save(); render(); scrollTo(0, 0); };
+const pool = () => Q.map((_, i) => i).filter((i) => S.cats.includes(Q[i].c));
+
+/* ── preparación de la partida ── */
+function startGame() {
+  const names = S.names.map((x) => x.trim()), n = names.length;
+  let ids = pool(); const used = new Set(PAS.get(USED, []));
+  let fresh_ = ids.filter((i) => !used.has(i));
+  const want = S.len === 0 ? ids.length : Math.min(S.len, ids.length);
+  if (fresh_.length < want) { PAS.set(USED, []); fresh_ = ids; }            // si quedan pocas sin ver, se rebaraja todo
+  const total = Math.max(n, Math.floor(Math.min(want, fresh_.length) / n) * n);   // mismo nº de preguntas para cada jugador
+  const picks = shuffle(fresh_).slice(0, total);
+  PAS.set(USED, [...new Set([...(PAS.get(USED, [])), ...picks])]);
+  S.game = { names, scores: names.map(() => 0), streak: names.map(() => 0), right: names.map(() => 0), joker: names.map(() => true), picks, i: 0, cur: null };
+  prepare(); go("play");
+}
+function prepare() {                                // baraja las opciones de la pregunta actual
+  const g = S.game, q = Q[g.picks[g.i]], opts = shuffle(q.a.map((t, k) => ({ t, ok: k === 0 })));
+  g.cur = { opts, picked: null, gone: [], left: S.timer ? TIME : 0, bonus: 0 };
+}
+
+/* ── pantallas ── */
+function vSetup(a) {
+  a.append(el("h2", 0, "Concurso por turnos"), el("p", "lead", "Preguntas sobre telenovelas y televisión (2000-2019). Se pasa el móvil: cada jugador responde a su turno."));
+  a.append(el("div", "hd", "Temas"));
+  const g = el("div", "chips");
+  for (const c of CAT_IDS) {
+    const b = el("button", "chip"); b.type = "button"; b.setAttribute("aria-pressed", S.cats.includes(c));
+    b.innerHTML = `${CATS[c]}<small>${Q.filter((x) => x.c === c).length} preguntas</small>`;
+    b.onclick = () => { S.cats = S.cats.includes(c) ? S.cats.filter((x) => x !== c) : CAT_IDS.filter((x) => x === c || S.cats.includes(x)); save(); render(); };
+    g.append(b);
+  }
+  a.append(g, el("div", "hd", "Duración"));
+  const l = el("div", "chips"), n = pool().length;
+  [[10, "Corto"], [20, "Normal"], [0, "Maratón"]].forEach(([v, t]) => { const b = el("button", "chip"); b.type = "button"; b.setAttribute("aria-pressed", S.len === v); b.innerHTML = `${t}<small>${v ? v + " preguntas" : "todas (" + n + ")"}</small>`; b.onclick = () => { S.len = v; save(); render(); }; l.append(b); });
+  const tm = el("button", "chip"); tm.type = "button"; tm.setAttribute("aria-pressed", S.timer); tm.innerHTML = `Reloj<small>${S.timer ? TIME + " s por pregunta" : "sin límite de tiempo"}</small>`; tm.onclick = () => { S.timer = !S.timer; save(); render(); };
+  l.append(tm); a.append(l, el("div", "hd", "Jugadores (2 a 8)"));
+  const box = el("div", "names"); a.append(box);
+  S.names.forEach((nm, i) => {
+    const r = el("div", "nrow"), inp = el("input", "nm"); inp.value = nm; inp.maxLength = 16; inp.placeholder = "Jugador " + (i + 1); inp.autocomplete = "off"; inp.setAttribute("aria-label", "Jugador " + (i + 1));
+    inp.oninput = () => { S.names[i] = inp.value; save(); err.textContent = ""; }; r.append(inp);
+    if (S.names.length > 2) { const x = btn("✕", "rm", () => { S.names.splice(i, 1); save(); render(); }); x.setAttribute("aria-label", "Quitar jugador " + (i + 1)); r.append(x); }
+    box.append(r);
+  });
+  const err = el("p", "err"); a.append(err);
+  const r = el("div", "btns");
+  if (S.names.length < 8) r.append(btn("+ Añadir jugador", "big alt", () => { S.names.push(""); save(); render(); }));
+  const st = btn("¡Empezar el maratón!", "big", () => {
+    const ns = S.names.map((x) => x.trim());
+    if (ns.some((x) => !x)) { err.textContent = "Escribe un nombre para cada jugador."; return; }
+    if (new Set(ns.map((x) => x.toLowerCase())).size !== ns.length) { err.textContent = "Hay nombres repetidos."; return; }
+    startGame();
+  }); st.disabled = !S.cats.length; r.append(st); a.append(r);
+}
+
+function vPlay(a) {
+  const g = S.game, n = g.names.length, p = g.i % n, q = Q[g.picks[g.i]], c = g.cur, answered = c.picked !== null;
+  a.append(Object.assign(el("div", "hd"), { innerHTML: `<span class="pill">Pregunta ${g.i + 1} de ${g.picks.length}</span><span class="pill">🔥 ${g.streak[p]} seguidas</span>` }));
+  const t = el("div", "turn", "Turno de"); t.append(el("b", 0, g.names[p])); a.append(t, el("span", "tag", CATS[q.c]));
+  if (S.timer) { const tm = el("div", "tm" + (c.left <= 5 && !answered ? " low" : "")), i = el("i"); i.style.transform = `scaleX(${c.left / TIME})`; tm.append(i); a.append(tm); }
+  a.append(el("div", "q", q.q));
+  const box = el("div", "opts"); a.append(box);
+  c.opts.forEach((o, k) => {
+    const b = el("button", "opt2", o.t); b.type = "button"; b.disabled = answered || c.gone.includes(k);
+    if (c.gone.includes(k)) b.classList.add("gone");
+    if (answered) { if (o.ok) b.classList.add("ok"); else if (c.picked === k) b.classList.add("no"); }
+    b.onclick = () => answer(k); box.append(b);
+  });
+  if (!answered) {
+    const j = el("div", "joker"), jb = btn("Comodín 50/50", 0, fifty); jb.disabled = !g.joker[p] || c.gone.length > 0; j.append(jb); a.append(j);
+  } else {
+    const ok = c.opts[c.picked] && c.opts[c.picked].ok;
+    a.append(el("div", "fb " + (ok ? "ok" : "no"), ok ? `¡Correcto! +${POINTS + c.bonus}` : (c.picked === -1 ? "¡Se acabó el tiempo!" : "Casi…")));
+    if (q.n) a.append(el("p", "note", q.n));
+    const last = g.i + 1 >= g.picks.length, r = el("div", "btns"); r.append(btn(last ? "Ver resultados" : "Siguiente pregunta", "big", next)); a.append(r);
+  }
+}
+function fifty() {
+  const g = S.game, p = g.i % g.names.length, c = g.cur;
+  const wrong = c.opts.map((o, k) => [o, k]).filter(([o]) => !o.ok).map(([, k]) => k);
+  c.gone = shuffle(wrong).slice(0, 2); g.joker[p] = false; save(); render();
+}
+function answer(k) {
+  const g = S.game, p = g.i % g.names.length, c = g.cur; if (c.picked !== null) return;
+  clearInterval(tick); c.picked = k; const ok = k >= 0 && c.opts[k].ok;
+  if (ok) { g.streak[p]++; g.right[p]++; c.bonus = Math.min(g.streak[p] - 1, 5) * 2; g.scores[p] += POINTS + c.bonus; } else g.streak[p] = 0;   // racha: +2 por cada acierto seguido (máx. +10)
+  save(); render();
+}
+function next() {
+  const g = S.game; g.i++; if (g.i >= g.picks.length) { go("end"); return; } prepare(); go("play");
+}
+function vEnd(a) {
+  const g = S.game, order = g.names.map((nm, i) => ({ nm, i, p: g.scores[i] })).sort((x, y) => y.p - x.p), top = order[0].p;
+  const winners = order.filter((o) => o.p === top);
+  a.append(el("div", "trophy", "🏆"), el("h2", 0, winners.length > 1 ? "¡Empate!" : "¡Gana " + winners[0].nm + "!"));
+  a.lastChild.style.textAlign = "center";
+  const box = el("div", "score"); a.append(box); const med = ["🥇", "🥈", "🥉"];
+  order.forEach((o, k) => { const r = el("div", "sr" + (o.p === top ? " w" : "")); r.append(el("span", "pos", o.p === top ? "🥇" : med[k] || String(k + 1))); const nm = el("span", "n", o.nm); nm.append(el("small", 0, `${g.right[o.i]} de ${g.picks.length / g.names.length} aciertos`)); r.append(nm, el("span", "p", String(o.p))); box.append(r); });
+  const r = el("div", "btns"); r.append(btn("Otra partida con los mismos jugadores", "big", startGame), btn("Cambiar jugadores o temas", "big alt", () => { S.game = null; go("setup"); })); a.append(r);
+}
+const VIEWS = { setup: vSetup, play: vPlay, end: vEnd };
+function render() {
+  clearInterval(tick);
+  if (S.screen !== "setup" && !S.game) S.screen = "setup";
+  const a = $("app"); a.textContent = ""; VIEWS[S.screen](a);
+  const g = S.game;
+  if (S.screen === "play" && S.timer && g.cur.picked === null) {                 // cuenta atrás: al llegar a 0 cuenta como fallo
+    tick = setInterval(() => {                                                  // solo se actualiza la barra: no se rehace la pantalla (no se pierden toques)
+      g.cur.left--; if (g.cur.left <= 0) { answer(-1); return; } save();
+      const tm = document.querySelector(".tm"); if (tm) { tm.firstChild.style.transform = `scaleX(${g.cur.left / TIME})`; tm.classList.toggle("low", g.cur.left <= 5); }
+    }, 1000);
+  }
+}
+$("bTheme").onclick = () => { const p = PAS.prefs().theme; PAS.setPrefs({ theme: p === "dark" ? "light" : p === "light" ? "auto" : "dark" }); };
+document.addEventListener("visibilitychange", () => { if (document.hidden) clearInterval(tick); else render(); });   // el reloj se detiene con la pestaña oculta
+render(); PAS.registerSW("../sw.js");
+</script>
+</body>
+</html>

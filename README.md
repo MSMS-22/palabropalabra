@@ -11,12 +11,14 @@ Colección de juegos de navegador, sin servidor ni build (HTML, CSS y JS estáti
 | Sudoku | `/sudoku/` | Fácil, medio y difícil; notas que se borran solas; pistas |
 | 2048 | `/2048/` | Tres tamaños (5×5, 4×4, 3×3), deslizar con el dedo o las flechas, deshacer y racha |
 | El Impostor | `/impostor/` | Juego de grupo con un solo móvil: 8 categorías (≥50 referencias cada una), palabra secreta difuminada, impostores al azar y marcador |
+| Maratón Telenovelero | `/maraton/` | Concurso de preguntas por turnos (2–8 jugadores, un solo móvil) sobre telenovelas y televisión de Televisa de los 2000 y 2010 |
 | Crucigramas | `/crucigrama/` | 400 crucigramas en español (250 de 9×9 y 150 de 11×11), con o sin letras sugeridas |
 
 ```
 index.html   shared.css   shared.js   sw.js     ← home, tema común, preferencias, caché sin conexión
 palabra/     index.html + data/ (diccionarios)
 sudoku/      index.html + engine.js (generador y solver)
+maraton/     index.html + questions.js (preguntas y respuestas)
 impostor/    index.html + words.js (palabras por categoría)
 crucigrama/  index.html + data/ (400 crucigramas en paquetes JSON)
 2048/        index.html + engine.js (reglas puras) + engine.test.cjs
@@ -75,3 +77,10 @@ Los diccionarios conservan sus licencias originales (LibreOffice/dictionaries, F
 - **Partida:** elegir categorías → nº de jugadores (3–20) y de impostores (1 a jugadores−1) → registrar nombres → cada jugador toca su nombre y ve la categoría y la palabra secreta (difuminada hasta tocarla) o «ERES EL IMPOSTOR» → se juega y se revelan los impostores uno a uno → puntos con + y − (+2 impostor que sobrevive, −1 si lo descubren) → siguiente palabra.
 - **Aleatoriedad:** `crypto.getRandomValues` con barajado Fisher-Yates y sin sesgo; los impostores se vuelven a sortear cada ronda y las palabras no se repiten hasta agotar la categoría.
 - **Pruebas:** `node tools/impostor/validate.cjs` (contenido) y `node tools/impostor/e2e.cjs <url>` (flujo completo y reparto estadístico de impostores).
+
+## Maratón Telenovelero
+- **Concurso por turnos** con un solo móvil: 2 a 8 jugadores, 4 temas (Rebelde y RBD, telenovelas de los 2000, de los 2010, televisión y espectáculo) y 3 duraciones (corto, normal o todas las preguntas). Cada jugador responde el mismo número de preguntas.
+- **Puntos:** +10 por acierto, más +2 por cada acierto seguido (máx. +10). Reloj opcional de 20 s por pregunta y un comodín 50/50 por jugador. Gana quien más puntos tenga al final.
+- **Sin repetir:** las preguntas ya vistas no vuelven a salir hasta agotar el banco (se guarda en el navegador); opciones y orden se barajan con `crypto.getRandomValues`.
+- **Contenido:** `maraton/questions.js` (la respuesta correcta va siempre primera en los datos; el juego baraja las opciones). Para añadir preguntas basta con añadir una línea y ejecutar `node tools/maraton/validate.cjs`.
+- **Pruebas:** `node tools/maraton/validate.cjs` (estructura del banco) y `node tools/maraton/e2e.cjs <url>` (partida completa en el navegador).
